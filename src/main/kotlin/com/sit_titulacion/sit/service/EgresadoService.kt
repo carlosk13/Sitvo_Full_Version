@@ -393,34 +393,7 @@ class EgresadoService(
         return egresados.filter { carreraPermitidaParaAcademico(it.datos_personales.carrera, permitidas) }
     }
 
-<<<<<<< HEAD
-=======
-    /**
-     * Coordinador / apoyo / división: filtra la bandeja por slug de departamento académico (`catalogos` tipo departamento).
-     * No aplica a usuarios con rol `academico` (usan su asignación en BD).
-     */
-    private fun aplicarFiltroSegmentoCoordinacion(
-        egresados: List<Egresado>,
-        segmentoSlug: String?,
-        username: String,
-    ): List<Egresado> {
-        val slug = segmentoSlug?.trim()?.lowercase() ?: return egresados
-        if (slug.isEmpty()) return egresados
-        if (!puedeUsarFiltroSegmentoCoordinacion(username)) return egresados
-        val cat = catalogoRepository.findFirstByTipoAndSlug("departamento", slug) ?: return egresados
-        val nDup = catalogoRepository.countByTipoAndSlug("departamento", slug)
-        if (nDup > 1) {
-            log.warn(
-                "Catálogo 'departamento' slug='{}' tiene {} documentos en MongoDB (duplicados). Se usa uno para filtrar. Limpia duplicados en la colección catalogos.",
-                slug,
-                nDup,
-            )
-        }
-        val permitidas = cat.carreras.map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-        if (permitidas.isEmpty()) return egresados
-        return egresados.filter { carreraPermitidaParaAcademico(it.datos_personales.carrera, permitidas) }
-    }
-
+    /** Coordinación / apoyo / división: pueden usar filtro por segmento en vistas que lo expongan. */
     private fun puedeUsarFiltroSegmentoCoordinacion(username: String): Boolean {
         val u = usuarioRepository.findByUsername(username.trim()) ?: return false
         return RolSoporte.tieneAlgunRol(
@@ -432,7 +405,6 @@ class EgresadoService(
         )
     }
 
->>>>>>> 6df2892 (Alta egresados: lista todas las modalidades y scroll en panel; Nginx 25M y multipart; catÃ¡logos sin duplicados; deploy sit.conf)
     /** Conjunto de carreras asignadas al académico, o null si no aplica filtro. */
     private fun carrerasFiltroAcademico(username: String): Set<String>? {
         val u = usuarioRepository.findByUsername(username.trim()) ?: return null
