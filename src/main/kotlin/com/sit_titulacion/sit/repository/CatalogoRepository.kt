@@ -8,6 +8,15 @@ import org.springframework.stereotype.Repository
 @Repository
 interface CatalogoRepository : MongoRepository<Catalogo, ObjectId> {
     fun findByTipoAndActivoTrue(tipo: String): List<Catalogo>
-    fun findByTipoAndSlug(tipo: String, slug: String): Catalogo?
+
+    /**
+     * Un solo documento aunque haya duplicados históricos en BD (mismo tipo+slug).
+     * [findByTipoAndSlug] fallaba con IncorrectResultSizeDataAccessException si había >1.
+     */
+    fun findFirstByTipoAndSlug(tipo: String, slug: String): Catalogo?
+
     fun existsByTipoAndNombreIgnoreCase(tipo: String, nombre: String): Boolean
+
+    /** Cuenta documentos (nunca lanza por “non unique” aunque haya duplicados). */
+    fun countByTipoAndSlug(tipo: String, slug: String): Long
 }

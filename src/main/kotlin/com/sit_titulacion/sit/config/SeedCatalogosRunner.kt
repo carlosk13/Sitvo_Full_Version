@@ -124,6 +124,8 @@ class SeedCatalogosRunner(
         carreras: List<String> = emptyList(),
     ): Int {
         if (catalogoRepository.existsByTipoAndNombreIgnoreCase(tipo, nombre)) return 0
+        val slugNorm = slug?.trim()?.ifBlank { null }
+        if (slugNorm != null && catalogoRepository.countByTipoAndSlug(tipo, slugNorm) > 0) return 0
         catalogoRepository.save(
             Catalogo(
                 tipo = tipo,
@@ -131,9 +133,9 @@ class SeedCatalogosRunner(
                 orden = orden,
                 mesesVigencia = mesesVigencia,
                 esResidencia = esResidencia,
-                slug = slug,
+                slug = slugNorm,
                 carreras = carreras,
-            )
+            ),
         )
         return 1
     }

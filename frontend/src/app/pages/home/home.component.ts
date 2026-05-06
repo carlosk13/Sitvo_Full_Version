@@ -104,12 +104,20 @@ export class HomeComponent implements OnInit {
   cargarLista(): void {
     this.errorLista = '';
     this.cargandoLista = true;
-    const filtros: { numero_control?: string; fecha_desde?: string; fecha_hasta?: string; tipo_filtro?: string } = {};
+    // Vista global de alta: todas las modalidades (residencia incluida). Sin esto el API usa
+    // aplicar_scope_departamento=true por defecto y la bandeja de coordinación excluye residencia.
+    const filtros: {
+      numero_control?: string;
+      fecha_desde?: string;
+      fecha_hasta?: string;
+      tipo_filtro?: string;
+      aplicar_scope_departamento: boolean;
+    } = { aplicar_scope_departamento: false };
     if (this.textoBusqueda?.trim()) filtros.numero_control = this.textoBusqueda;
     if (this.fechaDesde) filtros.fecha_desde = this.fechaDesde;
     if (this.fechaHasta) filtros.fecha_hasta = this.fechaHasta;
     if ((this.fechaDesde || this.fechaHasta) && this.tipoFiltroFecha) filtros.tipo_filtro = this.tipoFiltroFecha;
-    this.egresadoService.listar(Object.keys(filtros).length ? filtros : undefined).subscribe({
+    this.egresadoService.listar(filtros).subscribe({
       next: (lista) => {
         this.lista = lista;
         this.cargandoLista = false;

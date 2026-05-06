@@ -8,6 +8,7 @@
 
 <div class="sit-contenido">
   <aside class="sit-panel-izq">
+    <div class="sit-panel-izq-cabecera">
     <label for="buscar" class="sit-buscar-label">Buscar (número de control):</label>
     <div class="sit-buscar-row">
       <input
@@ -62,6 +63,7 @@
     <ng-template #soloEgresadosVista>
       <div class="sit-vista-chip">Vista: Egresados</div>
     </ng-template>
+    </div>
     <div class="sit-lista-cards">
       <p *ngIf="cargandoLista" class="sit-lista-sin-resultados">Cargando lista...</p>
       <p *ngIf="errorLista" class="sit-lista-error">{{ errorLista }}</p>

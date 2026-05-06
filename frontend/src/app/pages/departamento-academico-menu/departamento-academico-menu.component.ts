@@ -13,7 +13,7 @@ import { SEGMENTOS_ACADEMICOS } from '../../core/segmentos-academicos';
       <app-header [showNuevoButton]="false" [showAgregarUsuarioButton]="false" [showVolverInicioButton]="true" (volverInicioClick)="volver()"></app-header>
       <div class="contenido">
         <h1 class="titulo">Departamento académico</h1>
-        <p class="subtitulo">Elige el área para ver pendientes, sinodales y expedientes como en la vista del departamento.</p>
+        <p class="subtitulo"></p>
         <div class="cards">
           <button type="button" class="card" *ngFor="let s of segmentos" (click)="irSegmento(s.id)">
             <div class="card-texto">

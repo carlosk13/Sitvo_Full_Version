@@ -79,6 +79,18 @@ import { AuthService } from '../../services/auth.service';
               </svg>
             </div>
           </button>
+          <button type="button" class="card" (click)="irDepartamentoAcademicoMenu()">
+            <div class="card-texto">
+              <h2>Departamento académico</h2>
+              <p>Ingenierías, Económico-Administrativo, Carreras virtuales y más.</p>
+            </div>
+            <div class="card-icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="card-icono-svg">
+                <path d="M4 21V8l8-5 8 5v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M9 21V12h6v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </button>
           <button type="button" class="card" (click)="irCatalogos()">
             <div class="card-texto">
               <h2>Configuración de catálogos</h2>

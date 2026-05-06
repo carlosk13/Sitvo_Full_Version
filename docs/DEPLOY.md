@@ -206,18 +206,34 @@ En `status` deberías ver **active (running)** en verde. Para salir de status: t
 
 ## Paso 2.5 — Crear la configuración de Nginx
 
-Ejecuta:
+En el repositorio del proyecto el archivo listo para el servidor está en **`deploy/nginx/sit.conf`**. Puedes subirlo desde tu PC (ajusta usuario y ruta):
+
+```bash
+scp deploy/nginx/sit.conf usuario@77.37.74.122:/tmp/sit.conf
+```
+
+En el servidor:
+
+```bash
+sudo mv /tmp/sit.conf /etc/nginx/conf.d/sit.conf
+sudo chmod 644 /etc/nginx/conf.d/sit.conf
+```
+
+Si prefieres editar a mano en el servidor:
 
 ```bash
 sudo nano /etc/nginx/conf.d/sit.conf
 ```
 
-Borra todo y pega exactamente esto:
+Borra todo y pega exactamente esto (o el contenido de `deploy/nginx/sit.conf`):
 
 ```nginx
 server {
     listen 80;
     server_name 77.37.74.122;
+
+    # Sin esto Nginx usa ~1 MB y las altas con PDF devuelven 413 Request Entity Too Large
+    client_max_body_size 25M;
 
     root /var/www/sit;
     index index.html;
