@@ -316,14 +316,13 @@ class EgresadoService(
         )
     }
 
-    fun listarParaDepartamento(estado: String, academicoUsername: String): List<DepartamentoListItemDto> {
+    fun listarParaDepartamento(estado: String, academicoUsername: String, segmento: String? = null): List<DepartamentoListItemDto> {
         val allBase = filtrarEgresadosPorCarreraSiAcademico(egresadoRepository.findAll(), academicoUsername)
-        val all =
-            if (bandejaDepartamentoExcluyeResidencia(academicoUsername)) {
-                allBase.filter { !esResidenciaProfesional(it) }
-            } else {
-                allBase
-            }
+        val all = when {
+            !segmento.isNullOrBlank() -> allBase
+            bandejaDepartamentoExcluyeResidencia(academicoUsername) -> allBase.filter { !esResidenciaProfesional(it) }
+            else -> allBase
+        }
         val norm = estado.trim().lowercase()
         val lista = when (norm) {
             "aprobados" -> all.filter { it.fechaRecibidoRegistroLiberacion != null }
@@ -365,6 +364,7 @@ class EgresadoService(
                 estadoRevision = estadoRevisionDepartamento(e),
                 fechaSolicitudSinodales = e.fechaSolicitudSinodales?.let { formatter.format(it) },
                 sinodalesAsignados = e.fechaAsignacionSinodales != null,
+                carrera = e.datos_personales.carrera,
             )
         }
     }

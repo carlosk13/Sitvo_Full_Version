@@ -78,6 +78,7 @@ data class DepartamentoListItemDto(
     @JsonProperty("fecha_solicitud_sinodales") val fechaSolicitudSinodales: String? = null,
     /** true si el departamento ya guardó la asignación (fecha_asignacion_sinodales). */
     @JsonProperty("sinodales_asignados") val sinodalesAsignados: Boolean = false,
+    @JsonProperty("carrera") val carrera: String? = null,
 )
 
 /** Cuerpo para asignar o actualizar sinodales (departamento académico). */

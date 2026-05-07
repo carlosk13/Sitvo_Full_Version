@@ -107,13 +107,14 @@ class EgresadoController(
     @GetMapping("/departamento")
     fun listarDepartamento(
         @RequestParam(required = false, defaultValue = "pendientes") estado: String,
+        @RequestParam(required = false) segmento: String?,
         @AuthenticationPrincipal principal: UsuarioPrincipal?,
     ): ResponseEntity<*> {
         if (principal == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build<Void>()
         if (!puedeVerBandejaDepartamento(principal.getRol())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build<Void>()
         }
-        val lista = egresadoService.listarParaDepartamento(estado, principal.username)
+        val lista = egresadoService.listarParaDepartamento(estado, principal.username, segmento)
         return ResponseEntity.ok(lista)
     }
 

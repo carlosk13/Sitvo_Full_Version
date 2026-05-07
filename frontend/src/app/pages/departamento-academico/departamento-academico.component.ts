@@ -1,13 +1,14 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 import { HeaderComponent } from '../../layout/header/header.component';
 import { AuthService } from '../../services/auth.service';
 import { CatalogoService } from '../../services/catalogo.service';
 import { EgresadoService, DepartamentoListItem, DepartamentoCounts } from '../../services/egresado.service';
+import { obtenerSegmentoAcademicoDef } from '../../core/segmentos-academicos';
 
 type TabEstado = 'pendientes' | 'en_correccion' | 'aprobados' | 'sinodales' | 'todos';
 @Component({
@@ -31,6 +32,8 @@ export class DepartamentoAcademicoComponent implements OnInit, OnDestroy {
   searchNumeroControl = '';
   /** Filtro aplicado al hacer clic en Buscar. */
   filtroNumeroControl = '';
+  segmentoCarreras: string[] = [];
+  segmentoActivo: string | null = null;
 
   /** Modal asignar sinodales */
   sinodalesModalItem: DepartamentoListItem | null = null;
@@ -60,6 +63,7 @@ export class DepartamentoAcademicoComponent implements OnInit, OnDestroy {
     private egresadoService: EgresadoService,
     private authService: AuthService,
     private router: Router,
+    private route: ActivatedRoute,
     private sanitizer: DomSanitizer,
     private catalogoService: CatalogoService,
   ) {}
@@ -147,13 +151,18 @@ export class DepartamentoAcademicoComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Lista a mostrar: en "Todos" filtrada por número de control si hay búsqueda. */
+  /** Lista a mostrar: filtrada por segmento si aplica, y por número de control en pestaña Todos. */
   get listaVisible(): DepartamentoListItem[] {
+    let items = this.lista;
+    if (this.segmentoCarreras.length > 0) {
+      const norm = this.segmentoCarreras.map((c) => c.trim().toUpperCase());
+      items = items.filter((item) => norm.includes((item.carrera ?? '').trim().toUpperCase()));
+    }
     if (this.tabActivo !== 'todos' || !this.filtroNumeroControl.trim()) {
-      return this.lista;
+      return items;
     }
     const term = this.filtroNumeroControl.trim().toLowerCase();
-    return this.lista.filter((item) => item.numero_control.toLowerCase().includes(term));
+    return items.filter((item) => item.numero_control.toLowerCase().includes(term));
   }
 
   get mensajeListaVacia(): string {
@@ -174,12 +183,21 @@ export class DepartamentoAcademicoComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const usuario = this.authService.getUsuario();
-    const nombreDept =
-      this.catalogoService.nombreDepartamentoPorSlug(usuario?.segmento_academico ?? '') ??
-      this.catalogoService.inferirNombreDepartamentoPorCarreras(usuario?.carreras_asignadas ?? []);
-    this.esModoRevision = !nombreDept && !(usuario?.carreras_asignadas?.length ?? 0);
-    this.tituloDepartamento = nombreDept ?? 'Coordinacion de apoyo a la titulacion';
+    const segmento = this.route.snapshot.queryParamMap.get('segmento');
+    const segmentoDef = obtenerSegmentoAcademicoDef(segmento);
+    if (segmentoDef) {
+      this.segmentoActivo = segmento;
+      this.segmentoCarreras = segmentoDef.carreras;
+      this.tituloDepartamento = segmentoDef.nombre;
+      this.esModoRevision = false;
+    } else {
+      const usuario = this.authService.getUsuario();
+      const nombreDept =
+        this.catalogoService.nombreDepartamentoPorSlug(usuario?.segmento_academico ?? '') ??
+        this.catalogoService.inferirNombreDepartamentoPorCarreras(usuario?.carreras_asignadas ?? []);
+      this.esModoRevision = !nombreDept && !(usuario?.carreras_asignadas?.length ?? 0);
+      this.tituloDepartamento = nombreDept ?? 'Coordinacion de apoyo a la titulacion';
+    }
     this.cargarCounts();
     this.cargarLista();
   }
@@ -202,7 +220,7 @@ export class DepartamentoAcademicoComponent implements OnInit, OnDestroy {
   cargarLista(): void {
     this.error = '';
     this.cargando = true;
-    this.egresadoService.listarDepartamento(this.tabActivo).subscribe({
+    this.egresadoService.listarDepartamento(this.tabActivo, this.segmentoActivo ?? undefined).subscribe({
       next: (items) => {
         this.lista = items;
         this.cargando = false;

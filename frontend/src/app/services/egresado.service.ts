@@ -114,6 +114,7 @@ export interface DepartamentoListItem {
   estado_revision?: string;
   sinodales_asignados?: boolean;
   fecha_solicitud_sinodales?: string;
+  carrera?: string;
 }
 
 /** Revisión guardada (del backend). */
@@ -230,10 +231,10 @@ export class EgresadoService {
   }
 
   /** Lista para departamento académico por estado: pendientes, en_correccion, aprobados, todos (solo rol academico). */
-  listarDepartamento(estado: string): Observable<DepartamentoListItem[]> {
-    return this.http.get<DepartamentoListItem[]>(`${API}/departamento`, {
-      params: { estado },
-    });
+  listarDepartamento(estado: string, segmento?: string): Observable<DepartamentoListItem[]> {
+    const params: Record<string, string> = { estado };
+    if (segmento) params['segmento'] = segmento;
+    return this.http.get<DepartamentoListItem[]>(`${API}/departamento`, { params });
   }
 
   /** Lista revisiones del egresado (solo rol academico). */
