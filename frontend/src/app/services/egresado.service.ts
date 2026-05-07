@@ -63,6 +63,7 @@ export interface EgresadoDetail {
   fecha_asignacion_sinodales?: string;
   fecha_confirmacion_sinodales_recibidos?: string;
   fecha_agenda_acto_9_3?: string;
+  fecha_reagenda_acto_9_3?: string;
   fecha_creacion_anexo_9_3?: string;
   /** Confirmación de entrega del 9.3 a sinodales y sustentante (flujo residencia / DEP). */
   fecha_confirmacion_entrega_anexo_9_3?: string;
@@ -368,6 +369,10 @@ export class EgresadoService {
 
   agendarActo93(id: string, fechaHora: string): Observable<unknown> {
     return this.http.post(`${API}/${id}/agendar-acto-9-3`, { fecha_hora: fechaHora });
+  }
+
+  reagendarActo93(id: string, fechaHora: string): Observable<unknown> {
+    return this.http.post(`${API}/${id}/reagendar-acto-9-3`, { fecha_hora: fechaHora });
   }
 
   getAgendaActo93Ocupados(): Observable<AgendaActo93OcupadosResponse> {

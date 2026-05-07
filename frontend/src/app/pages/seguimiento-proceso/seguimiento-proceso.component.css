@@ -295,6 +295,15 @@
   cursor: not-allowed;
   box-shadow: none;
 }
+.seg-btn--secondary {
+  background: #f0f4fb;
+  color: #1f68b3;
+  border-color: #9eb4d6;
+}
+.seg-btn--secondary:hover:not(:disabled) {
+  background: #e0eaf6;
+  border-color: #2f7bcb;
+}
 .seg-agenda-wrap {
   display: flex;
   gap: 8px;

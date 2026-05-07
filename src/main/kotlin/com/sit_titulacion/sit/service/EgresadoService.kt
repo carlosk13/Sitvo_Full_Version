@@ -929,6 +929,39 @@ class EgresadoService(
         return true
     }
 
+    fun reagendarActo93(id: String, fechaHoraRaw: String): Boolean {
+        val e = cargarEgresadoPorId(id) ?: return false
+        // Requiere que ya haya una fecha agendada previa
+        if (e.fechaConfirmacionSinodalesRecibidos == null || e.fechaAgendaActo93 == null) return false
+
+        val inicio = parseFechaHoraLocal(fechaHoraRaw) ?: return false
+        val zona = ZoneId.systemDefault()
+        val zInicio = inicio.atZone(zona)
+        if (zInicio.dayOfWeek.value !in 1..5) return false
+
+        val horaInicio = zInicio.toLocalTime()
+        val horaFin = horaInicio.plusHours(1)
+        if (horaInicio < LocalTime.of(10, 0) || horaFin > LocalTime.of(14, 0)) return false
+
+        val fin = inicio.plus(1, ChronoUnit.HOURS)
+        // Excluir el slot actual del chequeo de solapamiento
+        val candidatos = egresadoRepository.findByFechaAgendaActo93Solapando(
+            inicio.minus(1, ChronoUnit.HOURS),
+            fin,
+        ).filter { it.id != e.id }
+        if (candidatos.isNotEmpty()) return false
+
+        val ahora = Instant.now()
+        egresadoRepository.save(
+            e.copy(
+                fechaAgendaActo93 = inicio,
+                fechaReagendaActo93 = ahora,
+                fecha_actualizacion = ahora,
+            ),
+        )
+        return true
+    }
+
     fun listarActo93Ocupados(): List<Instant> {
         val zona = ZoneId.systemDefault()
         val inicio = LocalDate.now(zona).minusMonths(1).atStartOfDay(zona).toInstant()
@@ -996,6 +1029,7 @@ class EgresadoService(
             fecha_asignacion_sinodales = e.fechaAsignacionSinodales?.let { formatter.format(it) },
             fecha_confirmacion_sinodales_recibidos = e.fechaConfirmacionSinodalesRecibidos?.let { formatter.format(it) },
             fecha_agenda_acto_9_3 = e.fechaAgendaActo93?.let { formatter.format(it) },
+            fecha_reagenda_acto_9_3 = e.fechaReagendaActo93?.let { formatter.format(it) },
             fecha_creacion_anexo_9_3 = e.fechaCreacionAnexo93?.let { formatter.format(it) },
             fecha_confirmacion_entrega_anexo_9_3 = e.fechaConfirmacionEntregaAnexo93?.let { formatter.format(it) },
             fecha_titulacion = e.fechaTitulacion?.let { formatter.format(it) },

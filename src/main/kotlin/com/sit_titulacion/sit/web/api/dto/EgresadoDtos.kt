@@ -144,6 +144,7 @@ data class EgresadoDetailDto(
     @JsonProperty("fecha_asignacion_sinodales") val fecha_asignacion_sinodales: String? = null,
     @JsonProperty("fecha_confirmacion_sinodales_recibidos") val fecha_confirmacion_sinodales_recibidos: String? = null,
     @JsonProperty("fecha_agenda_acto_9_3") val fecha_agenda_acto_9_3: String? = null,
+    @JsonProperty("fecha_reagenda_acto_9_3") val fecha_reagenda_acto_9_3: String? = null,
     @JsonProperty("fecha_creacion_anexo_9_3") val fecha_creacion_anexo_9_3: String? = null,
     @JsonProperty("fecha_confirmacion_entrega_anexo_9_3") val fecha_confirmacion_entrega_anexo_9_3: String? = null,
     @JsonProperty("fecha_titulacion") val fecha_titulacion: String? = null,

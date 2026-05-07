@@ -675,6 +675,45 @@ export class SeguimientoProcesoComponent implements OnInit, OnDestroy {
       });
   }
 
+  reagendarActo93(valor: string): void {
+    if (!this.detalleSeleccionado || this.procesandoPaso) return;
+    if (!valor?.trim()) {
+      this.mensajeProceso = 'Selecciona la nueva fecha y hora para reagendar el acto 9.3.';
+      return;
+    }
+    this.procesandoPaso = true;
+    this.mensajeProceso = '';
+    this.egresadoService
+      .reagendarActo93(this.detalleSeleccionado.id, valor)
+      .pipe(
+        timeout(25000),
+        catchError((err) => {
+          if (err?.name === 'TimeoutError') {
+            return throwError(() => ({ error: { error: 'El servidor no respondió al reagendar. Revisa conexión o intenta de nuevo.' } }));
+          }
+          return throwError(() => err);
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.procesandoPaso = false;
+          this.mensajeProceso = 'Acto 9.3 reagendado.';
+          this.fechaActo93 = '';
+          this.destruirAgendaActo93Picker();
+          const iso = this.parseDatetimeLocalToIso(valor);
+          if (iso && this.detalleSeleccionado) {
+            this.detalleSeleccionado = { ...this.detalleSeleccionado, fecha_agenda_acto_9_3: iso };
+            this.actualizarPasosProcesoTitulacion();
+          }
+          this.refrescarDetalle();
+        },
+        error: (err) => {
+          this.procesandoPaso = false;
+          this.mensajeProceso = err?.error?.error ?? 'No se pudo reagendar 9.3.';
+        },
+      });
+  }
+
   crearDescargar93(): void {
     if (!this.detalleSeleccionado || this.procesandoPaso) return;
     this.procesandoPaso = true;

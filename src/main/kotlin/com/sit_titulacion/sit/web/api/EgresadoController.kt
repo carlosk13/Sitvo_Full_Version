@@ -741,6 +741,23 @@ class EgresadoController(
         }
     }
 
+    @PostMapping("/{id}/reagendar-acto-9-3", consumes = [MediaType.APPLICATION_JSON_VALUE])
+    fun reagendarActo93(
+        @PathVariable id: String,
+        @RequestBody body: AgendarActoRequestDto,
+        @AuthenticationPrincipal principal: UsuarioPrincipal?,
+    ): ResponseEntity<*> {
+        if (principal == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build<Void>()
+        respuestaSiAcademicoSinCarrera(id, principal)?.let { return it }
+        return if (egresadoService.reagendarActo93(id, body.fecha_hora)) {
+            ResponseEntity.ok().build<Void>()
+        } else {
+            ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(mapOf("error" to "No se pudo reagendar: fecha/hora fuera del horario permitido (L-V 10:00-14:00) o el intervalo ya está ocupado."))
+        }
+    }
+
     @GetMapping("/agenda-acto-9-3/ocupados")
     fun listarAgendaActo93Ocupados(@AuthenticationPrincipal principal: UsuarioPrincipal?): ResponseEntity<*> {
         if (principal == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build<Void>()

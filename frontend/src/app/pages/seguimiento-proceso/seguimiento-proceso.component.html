@@ -138,13 +138,13 @@
             <div class="seg-proceso-acciones" *ngIf="detalleSeleccionado">
               <button *ngIf="paso.key === 'fecha_enviado_departamento_academico' && !detalleSeleccionado.fecha_enviado_departamento_academico" type="button" class="seg-btn" [disabled]="procesandoPaso" (click)="enviarDepartamento()">{{ esResidenciaProfesionalSeguimiento ? 'Enviar' : 'Enviar a revisión' }}</button>
               <button *ngIf="paso.key === 'fecha_confirmacion_recibidos_anexo_xxxi_xxxii' && detalleSeleccionado.fecha_recibido_registro_liberacion && !detalleSeleccionado.fecha_confirmacion_recibidos_anexo_xxxi_xxxii" type="button" class="seg-btn" [disabled]="procesandoPaso" (click)="confirmarRecibidosAnexos()">Confirmar</button>
-              <button *ngIf="paso.key === 'fecha_creacion_anexo_9_1' && detalleSeleccionado.fecha_confirmacion_recibidos_anexo_xxxi_xxxii && !detalleSeleccionado.fecha_creacion_anexo_9_1" type="button" class="seg-btn" [disabled]="procesandoPaso" (click)="crearDescargar91()">Crear 9.1</button>
+              <button *ngIf="paso.key === 'fecha_creacion_anexo_9_1' && detalleSeleccionado.fecha_confirmacion_recibidos_anexo_xxxi_xxxii" type="button" class="seg-btn" [class.seg-btn--secondary]="detalleSeleccionado.fecha_creacion_anexo_9_1" [disabled]="procesandoPaso" (click)="crearDescargar91()">{{ detalleSeleccionado.fecha_creacion_anexo_9_1 ? 'Regenerar 9.1' : 'Crear 9.1' }}</button>
               <button *ngIf="paso.key === 'fecha_confirmacion_entrega_anexo_9_1' && detalleSeleccionado.fecha_creacion_anexo_9_1 && !detalleSeleccionado.fecha_confirmacion_entrega_anexo_9_1" type="button" class="seg-btn" [disabled]="procesandoPaso" (click)="confirmarEntrega91()">Confirmar entrega</button>
               <button *ngIf="paso.key === 'fecha_solicitud_anexo_9_2' && detalleSeleccionado.fecha_confirmacion_entrega_anexo_9_1 && !detalleSeleccionado.fecha_solicitud_anexo_9_2" type="button" class="seg-btn" [disabled]="procesandoPaso" (click)="solicitarConstancia92AlEgresado()">Solicitar</button>
               <button *ngIf="paso.key === 'fecha_confirmacion_recibido_anexo_9_2' && detalleSeleccionado.fecha_solicitud_anexo_9_2 && !detalleSeleccionado.fecha_confirmacion_recibido_anexo_9_2" type="button" class="seg-btn" [disabled]="procesandoPaso" (click)="confirmarRecibido92()">Confirmar</button>
               <button *ngIf="paso.key === 'fecha_solicitud_sinodales' && detalleSeleccionado.fecha_confirmacion_recibido_anexo_9_2 && !detalleSeleccionado.fecha_solicitud_sinodales" type="button" class="seg-btn" [disabled]="procesandoPaso" (click)="solicitarSinodales()">Solicitar</button>
               <button *ngIf="paso.key === 'fecha_confirmacion_sinodales_recibidos' && detalleSeleccionado.fecha_asignacion_sinodales && !detalleSeleccionado.fecha_confirmacion_sinodales_recibidos" type="button" class="seg-btn" [disabled]="procesandoPaso" (click)="confirmarSinodalesRecibidos()">Confirmar</button>
-              <div *ngIf="paso.key === 'fecha_agenda_acto_9_3' && detalleSeleccionado.fecha_confirmacion_sinodales_recibidos && !detalleSeleccionado.fecha_agenda_acto_9_3" class="seg-agenda-wrap">
+              <div *ngIf="paso.key === 'fecha_agenda_acto_9_3' && detalleSeleccionado.fecha_confirmacion_sinodales_recibidos" class="seg-agenda-wrap">
                 <input
                   #fechaActo93Input
                   type="text"
@@ -155,9 +155,10 @@
                   readonly
                   (click)="abrirCalendarioActo93()"
                 />
-                <button type="button" class="seg-btn" [disabled]="procesandoPaso" (click)="agendarActo93(fechaActo93)">Agendar</button>
+                <button *ngIf="!detalleSeleccionado.fecha_agenda_acto_9_3" type="button" class="seg-btn" [disabled]="procesandoPaso" (click)="agendarActo93(fechaActo93)">Agendar</button>
+                <button *ngIf="detalleSeleccionado.fecha_agenda_acto_9_3" type="button" class="seg-btn seg-btn--secondary" [disabled]="procesandoPaso" (click)="reagendarActo93(fechaActo93)">Reagendar</button>
               </div>
-              <button *ngIf="paso.key === 'fecha_creacion_anexo_9_3' && detalleSeleccionado.fecha_agenda_acto_9_3 && !detalleSeleccionado.fecha_creacion_anexo_9_3" type="button" class="seg-btn" [disabled]="procesandoPaso" (click)="crearDescargar93()">Crear 9.3</button>
+              <button *ngIf="paso.key === 'fecha_creacion_anexo_9_3' && detalleSeleccionado.fecha_agenda_acto_9_3" type="button" class="seg-btn" [class.seg-btn--secondary]="detalleSeleccionado.fecha_creacion_anexo_9_3" [disabled]="procesandoPaso" (click)="crearDescargar93()">{{ detalleSeleccionado.fecha_creacion_anexo_9_3 ? 'Regenerar 9.3' : 'Crear 9.3' }}</button>
               <button
                 *ngIf="paso.key === 'fecha_confirmacion_entrega_anexo_9_3' && esResidenciaProfesionalSeguimiento && detalleSeleccionado.fecha_creacion_anexo_9_3 && !detalleSeleccionado.fecha_confirmacion_entrega_anexo_9_3"
                 type="button"
