@@ -606,15 +606,27 @@ class EgresadoService(
         if (e.fechaConfirmacionRecibidosAnexoXxxiXxxii == null) return null
         val ahora = Instant.now()
         val certUuid91 = e.certUuid91 ?: certService.generarCertUuid()
-        if (e.fechaCreacionAnexo91 == null || e.certUuid91 == null) {
-            egresadoRepository.save(
-                e.copy(
-                    fechaCreacionAnexo91 = e.fechaCreacionAnexo91 ?: ahora,
-                    certUuid91 = certUuid91,
-                    fecha_actualizacion = ahora,
-                ),
-            )
-        }
+        val esRegeneracion91 = e.fechaCreacionAnexo91 != null
+        // Siempre guarda: si es regeneración, resetea todos los pasos posteriores al 9.1
+        egresadoRepository.save(
+            e.copy(
+                fechaCreacionAnexo91 = e.fechaCreacionAnexo91 ?: ahora,
+                certUuid91 = certUuid91,
+                fecha_actualizacion = ahora,
+                fechaConfirmacionEntregaAnexo91      = if (esRegeneracion91) null else e.fechaConfirmacionEntregaAnexo91,
+                fechaSolicitudAnexo92                = if (esRegeneracion91) null else e.fechaSolicitudAnexo92,
+                fechaCreacionAnexo92                 = if (esRegeneracion91) null else e.fechaCreacionAnexo92,
+                fechaConfirmacionRecibidoAnexo92     = if (esRegeneracion91) null else e.fechaConfirmacionRecibidoAnexo92,
+                fechaSolicitudSinodales              = if (esRegeneracion91) null else e.fechaSolicitudSinodales,
+                sinodalesTribunal                    = if (esRegeneracion91) null else e.sinodalesTribunal,
+                fechaAsignacionSinodales             = if (esRegeneracion91) null else e.fechaAsignacionSinodales,
+                fechaConfirmacionSinodalesRecibidos  = if (esRegeneracion91) null else e.fechaConfirmacionSinodalesRecibidos,
+                fechaAgendaActo93                    = if (esRegeneracion91) null else e.fechaAgendaActo93,
+                fechaReagendaActo93                  = if (esRegeneracion91) null else e.fechaReagendaActo93,
+                fechaCreacionAnexo93                 = if (esRegeneracion91) null else e.fechaCreacionAnexo93,
+                fechaConfirmacionEntregaAnexo93      = if (esRegeneracion91) null else e.fechaConfirmacionEntregaAnexo93,
+            ),
+        )
         val destinatarioServicios =
             env.getProperty("sit.anexo91.destinatario-servicios-escolares")?.trim().orEmpty()
         val destinatarioServiciosFinal =
@@ -733,15 +745,16 @@ class EgresadoService(
         if (e.fechaAgendaActo93 == null) return null
         val ahora = Instant.now()
         val certUuid93 = e.certUuid93 ?: certService.generarCertUuid()
-        if (e.fechaCreacionAnexo93 == null || e.certUuid93 == null) {
-            egresadoRepository.save(
-                e.copy(
-                    fechaCreacionAnexo93 = e.fechaCreacionAnexo93 ?: ahora,
-                    certUuid93 = certUuid93,
-                    fecha_actualizacion = ahora,
-                ),
-            )
-        }
+        val esRegeneracion93 = e.fechaCreacionAnexo93 != null
+        // Siempre guarda: si es regeneración, resetea la entrega del 9.3
+        egresadoRepository.save(
+            e.copy(
+                fechaCreacionAnexo93 = e.fechaCreacionAnexo93 ?: ahora,
+                certUuid93 = certUuid93,
+                fecha_actualizacion = ahora,
+                fechaConfirmacionEntregaAnexo93 = if (esRegeneracion93) null else e.fechaConfirmacionEntregaAnexo93,
+            ),
+        )
         val zona = ZoneId.systemDefault()
         val acto = e.fechaAgendaActo93!!
         val actoLegible = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(zona).format(acto)
@@ -957,6 +970,9 @@ class EgresadoService(
                 fechaAgendaActo93 = inicio,
                 fechaReagendaActo93 = ahora,
                 fecha_actualizacion = ahora,
+                // Reagendar: resetear pasos posteriores al agendamiento
+                fechaCreacionAnexo93 = null,
+                fechaConfirmacionEntregaAnexo93 = null,
             ),
         )
         return true
