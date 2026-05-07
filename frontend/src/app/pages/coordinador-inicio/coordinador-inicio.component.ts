@@ -218,4 +218,8 @@ export class CoordinadorInicioComponent {
   irCatalogos(): void {
     this.router.navigate(['/home/catalogos']);
   }
+
+  irDepartamentoAcademicoMenu(): void {
+    this.router.navigate(['/home/departamento-academico']);
+  }
 }
