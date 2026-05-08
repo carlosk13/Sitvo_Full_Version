@@ -95,12 +95,15 @@ class EgresadoController(
 
     /** Conteos para pestañas del departamento / coordinación. Académico o personal de coordinación. */
     @GetMapping("/departamento/counts")
-    fun contarDepartamento(@AuthenticationPrincipal principal: UsuarioPrincipal?): ResponseEntity<*> {
+    fun contarDepartamento(
+        @RequestParam(required = false) segmento: String?,
+        @AuthenticationPrincipal principal: UsuarioPrincipal?,
+    ): ResponseEntity<*> {
         if (principal == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build<Void>()
         if (!puedeVerBandejaDepartamento(principal.getRol())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build<Void>()
         }
-        return ResponseEntity.ok(egresadoService.contarParaDepartamento(principal.username))
+        return ResponseEntity.ok(egresadoService.contarParaDepartamento(principal.username, segmento))
     }
 
     /** Lista para departamento / coordinación (Pendientes, Aprobados, Todos). Académico o coordinación. */

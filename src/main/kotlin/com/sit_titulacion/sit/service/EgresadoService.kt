@@ -286,18 +286,19 @@ class EgresadoService(
         scopeUsername: String? = null,
     ): List<EgresadoListItemDto> = listarParaLista(numeroControlFilter, scopeUsername)
 
-    fun contarParaDepartamento(academicoUsername: String): Map<String, Int> {
+    fun contarParaDepartamento(academicoUsername: String, segmento: String? = null): Map<String, Int> {
         val allBase = filtrarEgresadosPorCarreraSiAcademico(egresadoRepository.findAll(), academicoUsername)
-        val all =
-            if (bandejaDepartamentoExcluyeResidencia(academicoUsername)) {
-                allBase.filter { !esResidenciaProfesional(it) }
-            } else {
-                allBase
-            }
+        val all = when {
+            !segmento.isNullOrBlank() -> allBase
+            bandejaDepartamentoExcluyeResidencia(academicoUsername) -> allBase.filter { !esResidenciaProfesional(it) }
+            else -> allBase
+        }
+        // Pendientes: solo modalidades de tipo residencia (Liberar / registro-liberación)
         val pendientes = all.count {
             it.fechaEnviadoDepartamentoAcademico != null &&
                 it.fechaRecibidoRegistroLiberacion == null &&
-                !enCorreccionAcademico(it)
+                !enCorreccionAcademico(it) &&
+                esResidenciaProfesional(it)
         }
         val enCorreccion = all.count {
             it.fechaEnviadoDepartamentoAcademico != null &&
@@ -306,7 +307,11 @@ class EgresadoService(
         }
         val aprobados = all.count { it.fechaRecibidoRegistroLiberacion != null }
         val todos = all.count { it.fechaEnviadoDepartamentoAcademico != null }
-        val sinodales = all.count { it.fechaSolicitudSinodales != null && it.fechaConfirmacionSinodalesRecibidos == null }
+        // Sinodales: solo los pendientes de confirmación (alinea badge con lista)
+        val sinodales = all.count {
+            it.fechaSolicitudSinodales != null &&
+                it.fechaConfirmacionSinodalesRecibidos == null
+        }
         return mapOf(
             "pendientes" to pendientes,
             "en_correccion" to enCorreccion,
@@ -328,8 +333,11 @@ class EgresadoService(
             "aprobados" -> all.filter { it.fechaRecibidoRegistroLiberacion != null }
             "sinodales" ->
                 all
-                    .filter { it.fechaSolicitudSinodales != null }
-                    // Primero historial pendiente (sin asignar), luego los ya asignados.
+                    .filter {
+                        // Alineado con el conteo: solo pendientes de confirmación
+                        it.fechaSolicitudSinodales != null &&
+                            it.fechaConfirmacionSinodalesRecibidos == null
+                    }
                     .sortedWith(
                         compareBy<Egresado> { it.fechaAsignacionSinodales != null }
                             .thenByDescending { it.fechaSolicitudSinodales ?: Instant.EPOCH }
@@ -341,10 +349,12 @@ class EgresadoService(
                     it.fechaRecibidoRegistroLiberacion == null &&
                     enCorreccionAcademico(it)
             }
+            // Pendientes: solo modalidades de tipo residencia (para Liberar / registro-liberación)
             else -> all.filter {
                 it.fechaEnviadoDepartamentoAcademico != null &&
                     it.fechaRecibidoRegistroLiberacion == null &&
-                    !enCorreccionAcademico(it)
+                    !enCorreccionAcademico(it) &&
+                    esResidenciaProfesional(it)
             }
         }
         val formatter = DateTimeFormatter.ISO_INSTANT

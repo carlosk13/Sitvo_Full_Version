@@ -227,8 +227,10 @@ export class EgresadoService {
   }
 
   /** Conteos para pestañas (solo rol academico). */
-  getDepartamentoCounts(): Observable<DepartamentoCounts> {
-    return this.http.get<DepartamentoCounts>(`${API}/departamento/counts`);
+  getDepartamentoCounts(segmento?: string): Observable<DepartamentoCounts> {
+    const params: Record<string, string> = {};
+    if (segmento) params['segmento'] = segmento;
+    return this.http.get<DepartamentoCounts>(`${API}/departamento/counts`, { params });
   }
 
   /** Lista para departamento académico por estado: pendientes, en_correccion, aprobados, todos (solo rol academico). */
