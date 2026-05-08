@@ -53,12 +53,21 @@
           <input type="number" class="cat-input" [(ngModel)]="form.mesesVigencia" min="1" placeholder="Sin plazo = vacío" />
           <span class="cat-hint">Dejar vacío si no hay plazo (ej. CENEVAL).</span>
         </div>
+        <div class="cat-campo">
+          <label class="cat-label">Campos de mentores / involucrados *</label>
+          <select class="cat-input" [(ngModel)]="form.tipoMentores">
+            <option value="estandar">Estándar — Director, Asesor 1 y Asesor 2</option>
+            <option value="residencia">Residencia — Asesor interno y Asesor externo</option>
+            <option value="ninguno">Ninguno — sin campos de mentores</option>
+          </select>
+          <span class="cat-hint">Define qué campos de mentores se muestran al dar de alta un egresado con esta modalidad.</span>
+        </div>
         <div class="cat-campo cat-campo-check">
           <label class="cat-label-check">
             <input type="checkbox" [(ngModel)]="form.esResidencia" />
-            Es Residencia Profesional
+            Es tipo Residencia Profesional
           </label>
-          <span class="cat-hint">Actívalo solo si esta modalidad usa el flujo de "Registro y liberación".</span>
+          <span class="cat-hint">Actívalo si esta modalidad usa el flujo de "Registro y liberación" y aparece en la bandeja de pendientes del departamento académico.</span>
         </div>
       </ng-container>
 
@@ -117,6 +126,9 @@
         <td *ngIf="esTabModalidad">
           <span class="cat-badge" [class.cat-badge-residencia]="item.esResidencia">
             {{ item.esResidencia ? 'Residencia' : 'Estándar' }}
+          </span>
+          <span class="cat-badge cat-badge-mentores" style="margin-left:4px">
+            {{ item.tipoMentores === 'residencia' ? 'Asesor int/ext' : item.tipoMentores === 'ninguno' ? 'Sin mentores' : 'Dir+Asesor1+2' }}
           </span>
         </td>
         <td *ngIf="esTabDepartamento">{{ item.slug ?? '—' }}</td>

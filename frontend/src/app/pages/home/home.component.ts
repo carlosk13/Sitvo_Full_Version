@@ -88,7 +88,7 @@ export class HomeComponent implements OnInit {
     private egresadoService: EgresadoService,
     private authService: AuthService,
     private router: Router,
-    private catalogoService: CatalogoService,
+    public readonly catalogoService: CatalogoService,
   ) {}
 
   ngOnInit(): void {

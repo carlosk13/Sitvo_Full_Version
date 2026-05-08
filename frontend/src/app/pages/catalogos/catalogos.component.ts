@@ -15,6 +15,7 @@ interface FormState {
   nombre: string;
   mesesVigencia: number | null;
   esResidencia: boolean;
+  tipoMentores: string;
   slug: string;
   carrerasSeleccionadas: string[];
   departamentoId: string;
@@ -127,6 +128,7 @@ export class CatalogosComponent implements OnInit {
       nombre: item.nombre,
       mesesVigencia: item.mesesVigencia ?? null,
       esResidencia: item.esResidencia,
+      tipoMentores: item.tipoMentores ?? (item.esResidencia ? 'residencia' : 'estandar'),
       slug: item.slug ?? '',
       carrerasSeleccionadas: [...item.carreras],
       departamentoId,
@@ -164,6 +166,7 @@ export class CatalogosComponent implements OnInit {
       orden: ordenAuto,
       mesesVigencia: this.esTabModalidad ? this.form.mesesVigencia : undefined,
       esResidencia: this.esTabModalidad ? this.form.esResidencia : undefined,
+      tipoMentores: this.esTabModalidad ? this.form.tipoMentores : undefined,
       slug: this.esTabDepartamento ? this.form.slug.trim() : undefined,
       carreras: this.esTabDepartamento ? this.form.carrerasSeleccionadas : undefined,
     };
@@ -331,6 +334,7 @@ export class CatalogosComponent implements OnInit {
       nombre: '',
       mesesVigencia: null,
       esResidencia: false,
+      tipoMentores: 'estandar',
       slug: '',
       carrerasSeleccionadas: [],
       departamentoId: '',

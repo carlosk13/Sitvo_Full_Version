@@ -49,13 +49,13 @@ class SeedCatalogosRunner(
         }
 
         // ── Modalidades ───────────────────────────────────────────────────────
-        data class ModalidadSeed(val nombre: String, val meses: Int?, val esResidencia: Boolean)
+        data class ModalidadSeed(val nombre: String, val meses: Int?, val esResidencia: Boolean, val tipoMentores: String)
         listOf(
-            ModalidadSeed("Tesis",                   meses = 18, esResidencia = false),
-            ModalidadSeed("Tesina",                  meses = 18, esResidencia = false),
-            ModalidadSeed("Residencia Profesional",  meses = 6,  esResidencia = true),
-            ModalidadSeed("CENEVAL",                 meses = null, esResidencia = false),
-            ModalidadSeed("Proyecto de Investigación", meses = 12, esResidencia = false),
+            ModalidadSeed("Tesis",                    meses = 18,   esResidencia = false, tipoMentores = "estandar"),
+            ModalidadSeed("Tesina",                   meses = 18,   esResidencia = false, tipoMentores = "estandar"),
+            ModalidadSeed("Residencia Profesional",   meses = 6,    esResidencia = true,  tipoMentores = "residencia"),
+            ModalidadSeed("CENEVAL",                  meses = null, esResidencia = false, tipoMentores = "ninguno"),
+            ModalidadSeed("Proyecto de Investigación", meses = 12,  esResidencia = false, tipoMentores = "estandar"),
         ).forEachIndexed { i, m ->
             creados += sembrarSiNoExiste(
                 tipo = "modalidad",
@@ -63,6 +63,7 @@ class SeedCatalogosRunner(
                 orden = i,
                 mesesVigencia = m.meses,
                 esResidencia = m.esResidencia,
+                tipoMentores = m.tipoMentores,
             )
         }
 
@@ -120,6 +121,7 @@ class SeedCatalogosRunner(
         orden: Int = 0,
         mesesVigencia: Int? = null,
         esResidencia: Boolean = false,
+        tipoMentores: String? = null,
         slug: String? = null,
         carreras: List<String> = emptyList(),
     ): Int {
@@ -133,6 +135,7 @@ class SeedCatalogosRunner(
                 orden = orden,
                 mesesVigencia = mesesVigencia,
                 esResidencia = esResidencia,
+                tipoMentores = tipoMentores,
                 slug = slugNorm,
                 carreras = carreras,
             ),

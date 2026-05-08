@@ -157,14 +157,20 @@ export class NuevoEgresadoComponent implements OnChanges, OnInit, OnDestroy {
     return !!this.egresadoParaEditar;
   }
 
-  /** Según la modalidad, exige asesor interno/externo o director y asesores 1 y 2. */
+  /** Según tipoMentores de la modalidad, exige los campos correspondientes. */
   private actualizarValidadoresAsesores(): void {
     const modalidad = this.form.get('modalidad')?.value;
-    const esResidencia = this.catalogoService.esResidencia(modalidad ?? '');
+    const tipo = this.catalogoService.tipoMentoresPorNombre(modalidad ?? '');
     const required = Validators.required;
-    if (esResidencia) {
+    if (tipo === 'residencia') {
       this.form.get('asesor_interno')?.setValidators(required);
       this.form.get('asesor_externo')?.setValidators(required);
+      this.form.get('director')?.clearValidators();
+      this.form.get('asesor_1')?.clearValidators();
+      this.form.get('asesor_2')?.clearValidators();
+    } else if (tipo === 'ninguno') {
+      this.form.get('asesor_interno')?.clearValidators();
+      this.form.get('asesor_externo')?.clearValidators();
       this.form.get('director')?.clearValidators();
       this.form.get('asesor_1')?.clearValidators();
       this.form.get('asesor_2')?.clearValidators();
@@ -180,6 +186,10 @@ export class NuevoEgresadoComponent implements OnChanges, OnInit, OnDestroy {
     this.form.get('director')?.updateValueAndValidity();
     this.form.get('asesor_1')?.updateValueAndValidity();
     this.form.get('asesor_2')?.updateValueAndValidity();
+  }
+
+  tipoMentores(modalidad: string): string {
+    return this.catalogoService.tipoMentoresPorNombre(modalidad);
   }
 
   onFileSelected(event: Event): void {

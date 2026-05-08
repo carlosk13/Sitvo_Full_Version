@@ -13,6 +13,7 @@ data class CatalogoRequest(
     val orden: Int? = null,
     val mesesVigencia: Int? = null,
     val esResidencia: Boolean? = null,
+    val tipoMentores: String? = null,
     val slug: String? = null,
     val carreras: List<String>? = null,
 )
@@ -25,6 +26,7 @@ data class CatalogoResponse(
     val orden: Int,
     val mesesVigencia: Int?,
     val esResidencia: Boolean,
+    val tipoMentores: String?,
     val slug: String?,
     val carreras: List<String>,
 )
@@ -33,6 +35,7 @@ data class ModalidadDto(
     val nombre: String,
     val mesesVigencia: Int?,
     val esResidencia: Boolean,
+    val tipoMentores: String?,
 )
 
 data class DepartamentoDto(
@@ -63,7 +66,22 @@ class CatalogoService(
     fun niveles(): List<String> = listarPorTipo("nivel").map { it.nombre }
 
     fun modalidades(): List<ModalidadDto> = listarPorTipo("modalidad").map {
-        ModalidadDto(nombre = it.nombre, mesesVigencia = it.mesesVigencia, esResidencia = it.esResidencia)
+        ModalidadDto(
+            nombre = it.nombre,
+            mesesVigencia = it.mesesVigencia,
+            esResidencia = it.esResidencia,
+            tipoMentores = it.tipoMentores ?: if (it.esResidencia) "residencia" else "estandar",
+        )
+    }
+
+    /** Resuelve el tipo de mentores para una modalidad por nombre.
+     *  Fallback: si no hay tipoMentores en el catálogo, usa esResidencia. */
+    fun tipoMentoresPorNombre(nombre: String): String {
+        val m = catalogoRepository.findByTipoAndActivoTrue("modalidad")
+            .find { it.nombre.trim().equals(nombre.trim(), ignoreCase = true) }
+        if (m?.tipoMentores != null) return m.tipoMentores
+        val esRes = m?.esResidencia ?: nombre.trim().equals("Residencia Profesional", ignoreCase = true)
+        return if (esRes) "residencia" else "estandar"
     }
 
     fun departamentos(): List<DepartamentoDto> = listarPorTipo("departamento").map {
@@ -118,6 +136,7 @@ class CatalogoService(
             orden = request.orden ?: 0,
             mesesVigencia = request.mesesVigencia,
             esResidencia = request.esResidencia ?: false,
+            tipoMentores = request.tipoMentores?.trim()?.ifBlank { null },
             slug = request.slug?.trim()?.ifBlank { null },
             carreras = request.carreras ?: emptyList(),
         )
@@ -140,6 +159,7 @@ class CatalogoService(
             orden = request.orden ?: existing.orden,
             mesesVigencia = request.mesesVigencia,
             esResidencia = request.esResidencia ?: existing.esResidencia,
+            tipoMentores = if (request.tipoMentores != null) request.tipoMentores.trim().ifBlank { null } else existing.tipoMentores,
             slug = request.slug?.trim()?.ifBlank { null } ?: existing.slug,
             carreras = request.carreras ?: existing.carreras,
             fechaActualizacion = Instant.now(),
@@ -168,6 +188,7 @@ private fun Catalogo.toResponse() = CatalogoResponse(
     orden = orden,
     mesesVigencia = mesesVigencia,
     esResidencia = esResidencia,
+    tipoMentores = tipoMentores,
     slug = slug,
     carreras = carreras,
 )

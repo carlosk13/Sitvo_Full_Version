@@ -91,7 +91,7 @@
         <span>Curso de titulación</span>
       </label>
     </div>
-    <ng-container *ngIf="form.get('modalidad')?.value === 'Residencia Profesional'">
+    <ng-container *ngIf="tipoMentores(form.get('modalidad')?.value) === 'residencia'">
       <div class="form-fila form-fila-2">
         <div class="form-campo" [class.form-campo-error]="campoInvalido('asesor_interno')">
           <label for="asesor_interno">Asesor interno <span class="form-obligatorio">*</span></label>
@@ -105,7 +105,7 @@
         </div>
       </div>
     </ng-container>
-    <ng-container *ngIf="form.get('modalidad')?.value && form.get('modalidad')?.value !== 'Residencia Profesional'">
+    <ng-container *ngIf="tipoMentores(form.get('modalidad')?.value) === 'estandar'">
       <div class="form-campo" [class.form-campo-error]="campoInvalido('director')">
         <label for="director">Director <span class="form-obligatorio">*</span></label>
         <input id="director" type="text" formControlName="director" />

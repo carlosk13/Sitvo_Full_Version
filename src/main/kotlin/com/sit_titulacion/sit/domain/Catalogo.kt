@@ -16,6 +16,12 @@ data class Catalogo(
     val mesesVigencia: Int? = null,
     /** Solo para tipo = "modalidad": true cuando la modalidad es Residencia Profesional (afecta flujo de certificación). */
     val esResidencia: Boolean = false,
+    /** Solo para tipo = "modalidad": controla qué campos de mentores se muestran en alta/edición.
+     *  "residencia" → asesor_interno + asesor_externo
+     *  "estandar"   → director + asesor_1 + asesor_2
+     *  "ninguno"    → sin campos de mentores
+     *  null         → fallback según esResidencia (compatibilidad con registros anteriores) */
+    val tipoMentores: String? = null,
     /** Solo para tipo = "departamento": clave interna (ej. "virtuales", "ingenierias"). Debe coincidir con segmento_academico en usuarios. */
     val slug: String? = null,
     /** Solo para tipo = "departamento": lista de carreras asignadas. */

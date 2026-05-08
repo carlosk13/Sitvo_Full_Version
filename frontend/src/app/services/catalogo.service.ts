@@ -14,6 +14,7 @@ export interface CatalogoItem {
   orden: number;
   mesesVigencia: number | null;
   esResidencia: boolean;
+  tipoMentores: string | null;
   slug: string | null;
   carreras: string[];
 }
@@ -24,6 +25,7 @@ export interface CatalogoCreateRequest {
   orden?: number;
   mesesVigencia?: number | null;
   esResidencia?: boolean;
+  tipoMentores?: string | null;
   slug?: string | null;
   carreras?: string[];
 }
@@ -34,6 +36,8 @@ export interface ModalidadCatalogo {
   nombre: string;
   mesesVigencia: number | null;
   esResidencia: boolean;
+  /** "residencia" | "estandar" | "ninguno" | null (null = derivar de esResidencia) */
+  tipoMentores: string | null;
 }
 
 export interface DepartamentoCatalogo {
@@ -60,11 +64,11 @@ const CARRERAS_FALLBACK: string[] = [
 const NIVELES_FALLBACK: string[] = ['Licenciatura', 'Maestría', 'Posgrado'];
 
 const MODALIDADES_FALLBACK: ModalidadCatalogo[] = [
-  { nombre: 'Tesis',                    mesesVigencia: 18, esResidencia: false },
-  { nombre: 'Tesina',                   mesesVigencia: 18, esResidencia: false },
-  { nombre: 'Residencia Profesional',   mesesVigencia: 6,  esResidencia: true  },
-  { nombre: 'CENEVAL',                  mesesVigencia: null, esResidencia: false },
-  { nombre: 'Proyecto de Investigación', mesesVigencia: 12, esResidencia: false },
+  { nombre: 'Tesis',                    mesesVigencia: 18,   esResidencia: false, tipoMentores: 'estandar'   },
+  { nombre: 'Tesina',                   mesesVigencia: 18,   esResidencia: false, tipoMentores: 'estandar'   },
+  { nombre: 'Residencia Profesional',   mesesVigencia: 6,    esResidencia: true,  tipoMentores: 'residencia' },
+  { nombre: 'CENEVAL',                  mesesVigencia: null, esResidencia: false, tipoMentores: 'ninguno'    },
+  { nombre: 'Proyecto de Investigación', mesesVigencia: 12,  esResidencia: false, tipoMentores: 'estandar'  },
 ];
 
 const DEPARTAMENTOS_FALLBACK: DepartamentoCatalogo[] = [
@@ -174,6 +178,22 @@ export class CatalogoService {
       x => x.nombre.trim().toLowerCase() === nombreModalidad.trim().toLowerCase()
     );
     return m?.esResidencia ?? nombreModalidad.trim().toLowerCase().includes('residencia');
+  }
+
+  /**
+   * Devuelve el tipo de mentores para una modalidad:
+   * "residencia" → asesor interno + externo
+   * "estandar"   → director + asesor 1 + asesor 2
+   * "ninguno"    → sin campos de mentores
+   */
+  tipoMentoresPorNombre(nombreModalidad: string): 'residencia' | 'estandar' | 'ninguno' {
+    const m = this.modalidadesCached.find(
+      x => x.nombre.trim().toLowerCase() === nombreModalidad.trim().toLowerCase()
+    );
+    if (m?.tipoMentores) return m.tipoMentores as 'residencia' | 'estandar' | 'ninguno';
+    // fallback: derivar de esResidencia
+    const esRes = m?.esResidencia ?? nombreModalidad.trim().toLowerCase().includes('residencia');
+    return esRes ? 'residencia' : 'estandar';
   }
 
   // ── CRUD para coordinador ──────────────────────────────────────────────────
