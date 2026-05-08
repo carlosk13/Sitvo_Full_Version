@@ -8,7 +8,6 @@ import { HeaderComponent } from '../../layout/header/header.component';
 import { AuthService } from '../../services/auth.service';
 import { CatalogoService } from '../../services/catalogo.service';
 import { EgresadoService, DepartamentoListItem, DepartamentoCounts } from '../../services/egresado.service';
-import { obtenerSegmentoAcademicoDef } from '../../core/segmentos-academicos';
 
 type TabEstado = 'pendientes' | 'en_correccion' | 'aprobados' | 'sinodales' | 'todos';
 @Component({
@@ -65,7 +64,7 @@ export class DepartamentoAcademicoComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private sanitizer: DomSanitizer,
-    private catalogoService: CatalogoService,
+    public readonly catalogoService: CatalogoService,
   ) {}
 
   ngOnDestroy(): void {
@@ -184,11 +183,12 @@ export class DepartamentoAcademicoComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const segmento = this.route.snapshot.queryParamMap.get('segmento');
-    const segmentoDef = obtenerSegmentoAcademicoDef(segmento);
-    if (segmentoDef) {
+    const carrerasParam = this.route.snapshot.queryParamMap.get('carreras');
+    const carrerasUrl = carrerasParam ? carrerasParam.split(',').map(c => c.trim()).filter(c => c) : [];
+    if (segmento && carrerasUrl.length > 0) {
       this.segmentoActivo = segmento;
-      this.segmentoCarreras = segmentoDef.carreras;
-      this.tituloDepartamento = segmentoDef.nombre;
+      this.segmentoCarreras = carrerasUrl;
+      this.tituloDepartamento = this.catalogoService.nombreDepartamentoPorSlug(segmento) ?? segmento;
       this.esModoRevision = false;
     } else {
       const usuario = this.authService.getUsuario();
