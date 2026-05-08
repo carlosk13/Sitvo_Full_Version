@@ -313,11 +313,8 @@ class EgresadoService(
         }
         val aprobados = all.count { it.fechaRecibidoRegistroLiberacion != null }
         val todos = all.count { it.fechaEnviadoDepartamentoAcademico != null }
-        // Sinodales: solo los pendientes de confirmación (alinea badge con lista)
-        val sinodales = all.count {
-            it.fechaSolicitudSinodales != null &&
-                it.fechaConfirmacionSinodalesRecibidos == null
-        }
+        // Sinodales: todos los que tienen sinodales solicitados (igual que la lista)
+        val sinodales = all.count { it.fechaSolicitudSinodales != null }
         return mapOf(
             "pendientes" to pendientes,
             "en_correccion" to enCorreccion,
