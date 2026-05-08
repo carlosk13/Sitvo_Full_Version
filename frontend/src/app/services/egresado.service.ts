@@ -227,9 +227,10 @@ export class EgresadoService {
   }
 
   /** Conteos para pestañas (solo rol academico). */
-  getDepartamentoCounts(segmento?: string): Observable<DepartamentoCounts> {
+  getDepartamentoCounts(segmento?: string, carreras?: string[]): Observable<DepartamentoCounts> {
     const params: Record<string, string> = {};
     if (segmento) params['segmento'] = segmento;
+    if (carreras?.length) params['carreras'] = carreras.join(',');
     return this.http.get<DepartamentoCounts>(`${API}/departamento/counts`, { params });
   }
 

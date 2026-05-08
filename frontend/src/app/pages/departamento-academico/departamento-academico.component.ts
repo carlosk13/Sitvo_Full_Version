@@ -203,7 +203,10 @@ export class DepartamentoAcademicoComponent implements OnInit, OnDestroy {
   }
 
   cargarCounts(): void {
-    this.egresadoService.getDepartamentoCounts(this.segmentoActivo ?? undefined).subscribe({
+    this.egresadoService.getDepartamentoCounts(
+      this.segmentoActivo ?? undefined,
+      this.segmentoCarreras.length > 0 ? this.segmentoCarreras : undefined,
+    ).subscribe({
       next: (c) => {
         this.counts = {
           pendientes: c.pendientes ?? 0,

@@ -286,13 +286,19 @@ class EgresadoService(
         scopeUsername: String? = null,
     ): List<EgresadoListItemDto> = listarParaLista(numeroControlFilter, scopeUsername)
 
-    fun contarParaDepartamento(academicoUsername: String, segmento: String? = null): Map<String, Int> {
+    fun contarParaDepartamento(academicoUsername: String, segmento: String? = null, carreras: List<String> = emptyList()): Map<String, Int> {
         val allBase = filtrarEgresadosPorCarreraSiAcademico(egresadoRepository.findAll(), academicoUsername)
-        val all = when {
+        val allPorSegmento = when {
             !segmento.isNullOrBlank() -> allBase
             bandejaDepartamentoExcluyeResidencia(academicoUsername) -> allBase.filter { !esResidenciaProfesional(it) }
             else -> allBase
         }
+        // Si se pasan carreras del segmento, filtrar igual que la lista del frontend
+        val carrerasNorm = carreras.map { it.trim().uppercase() }
+        val all = if (carrerasNorm.isNotEmpty())
+            allPorSegmento.filter { carrerasNorm.contains(it.datos_personales.carrera.trim().uppercase()) }
+        else
+            allPorSegmento
         // Pendientes: solo modalidades de tipo residencia (Liberar / registro-liberación)
         val pendientes = all.count {
             it.fechaEnviadoDepartamentoAcademico != null &&
@@ -334,9 +340,9 @@ class EgresadoService(
             "sinodales" ->
                 all
                     .filter {
-                        // Alineado con el conteo: solo pendientes de confirmación
-                        it.fechaSolicitudSinodales != null &&
-                            it.fechaConfirmacionSinodalesRecibidos == null
+                        // Todos los que tienen sinodales solicitados (pendientes + ya confirmados)
+                        // para permitir editar/reasignar cualquier registro
+                        it.fechaSolicitudSinodales != null
                     }
                     .sortedWith(
                         compareBy<Egresado> { it.fechaAsignacionSinodales != null }

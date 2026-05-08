@@ -97,13 +97,15 @@ class EgresadoController(
     @GetMapping("/departamento/counts")
     fun contarDepartamento(
         @RequestParam(required = false) segmento: String?,
+        @RequestParam(required = false) carreras: String?,
         @AuthenticationPrincipal principal: UsuarioPrincipal?,
     ): ResponseEntity<*> {
         if (principal == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build<Void>()
         if (!puedeVerBandejaDepartamento(principal.getRol())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build<Void>()
         }
-        return ResponseEntity.ok(egresadoService.contarParaDepartamento(principal.username, segmento))
+        val carrerasList = carreras?.split(",")?.map { it.trim() }?.filter { it.isNotBlank() } ?: emptyList()
+        return ResponseEntity.ok(egresadoService.contarParaDepartamento(principal.username, segmento, carrerasList))
     }
 
     /** Lista para departamento / coordinación (Pendientes, Aprobados, Todos). Académico o coordinación. */
