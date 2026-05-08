@@ -21,7 +21,7 @@ class HtmlAnexoPdfService {
                 ClassPathResource(templateClasspath).inputStream.use {
                     String(it.readAllBytes(), StandardCharsets.UTF_8)
                 }
-            val html = aplicarPlaceholders(raw, valores)
+            val html = aplicarPlaceholders(incrustarLogoBase64(raw), valores)
             val baseUri = baseUriDirectorioPlantilla(templateClasspath)
             ByteArrayOutputStream().use { os ->
                 val builder = PdfRendererBuilder()
@@ -53,6 +53,17 @@ class HtmlAnexoPdfService {
             out = out.replace("{{$k}}", safe, ignoreCase = false)
         }
         return Regex("""\{\{([A-Z0-9_]+)}}""").replace(out) { "—" }
+    }
+
+    private fun incrustarLogoBase64(html: String): String {
+        return try {
+            val logo = ClassPathResource("templates/html/logo-itvo.png")
+            if (!logo.exists()) return html
+            val b64 = java.util.Base64.getEncoder().encodeToString(logo.inputStream.use { it.readAllBytes() })
+            html.replace("src=\"logo-itvo.png\"", "src=\"data:image/png;base64,$b64\"")
+        } catch (_: Exception) {
+            html
+        }
     }
 
     private fun escapeHtml(s: String): String =
